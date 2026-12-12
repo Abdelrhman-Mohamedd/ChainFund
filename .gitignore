@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Hardhat build & cache
+artifacts/
+cache/
+
+# Coverage reports
+coverage/
+coverage.json
+
+# Local deployment output & secrets
+frontend/deployment.json
+.env
+
+# OS / editor files
+.DS_Store
+
