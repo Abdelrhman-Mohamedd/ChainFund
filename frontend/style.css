@@ -17,3 +17,9 @@
   word-break: break-word;
 }
 
+/* Lock navigation links and cards while a transaction is awaiting MetaMask / confirmation. */
+body.tx-busy [data-page],
+body.tx-busy .campaign-card {
+  pointer-events: none;
+  opacity: 0.65;
+}

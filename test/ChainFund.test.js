@@ -55,6 +55,15 @@ describe("ChainFundToken", function () {
 });
 
 describe("ChainFund", function () {
+  describe("deployment", function () {
+    it("rejects address(0) or a non-contract address as the token", async function () {
+      const [, alice] = await ethers.getSigners();
+      const ChainFund = await ethers.getContractFactory("ChainFund");
+      await expect(ChainFund.deploy(ethers.ZeroAddress)).to.be.revertedWithCustomError(ChainFund, "InvalidToken");
+      await expect(ChainFund.deploy(alice.address)).to.be.revertedWithCustomError(ChainFund, "InvalidToken");
+    });
+  });
+
   describe("createCampaign", function () {
     it("creates a campaign with valid data", async function () {
       const { fund, alice, deadline } = await loadFixture(deployFixture);
@@ -75,10 +84,11 @@ describe("ChainFund", function () {
       expect(await fund.campaignCount()).to.equal(2);
     });
 
-    it("rejects an empty title, a zero goal and a past deadline", async function () {
+    it("rejects an empty or whitespace-only title, a zero goal and a past deadline", async function () {
       const { fund, deadline } = await loadFixture(deployFixture);
       const now = await time.latest();
       await expect(fund.createCampaign("", "d", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
+      await expect(fund.createCampaign("   \t\n ", "d", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
       await expect(fund.createCampaign("t", "d", 0, deadline)).to.be.revertedWithCustomError(fund, "ZeroGoal");
       await expect(fund.createCampaign("t", "d", GOAL, now)).to.be.revertedWithCustomError(fund, "DeadlineInPast");
     });

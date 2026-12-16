@@ -33,6 +33,7 @@ contract ChainFund is ReentrancyGuard {
     event Withdrawn(uint256 indexed id, address indexed creator, uint256 amount);
     event Refunded(uint256 indexed id, address indexed contributor, uint256 amount);
 
+    error InvalidToken();
     error EmptyTitle();
     error ZeroGoal();
     error DeadlineInPast();
@@ -47,6 +48,7 @@ contract ChainFund is ReentrancyGuard {
     error NothingToRefund();
 
     constructor(IERC20 _token) {
+        if (address(_token).code.length == 0) revert InvalidToken(); // rejects address(0) and wallet addresses
         token = _token;
     }
 
@@ -59,7 +61,7 @@ contract ChainFund is ReentrancyGuard {
         external
         returns (uint256 id)
     {
-        if (bytes(title).length == 0) revert EmptyTitle();
+        if (!_hasText(title)) revert EmptyTitle();
         if (goal == 0) revert ZeroGoal();
         if (deadline <= block.timestamp) revert DeadlineInPast();
 
@@ -142,6 +144,15 @@ contract ChainFund is ReentrancyGuard {
         if (c.totalRaised >= c.goal) return Status.Successful;
         if (block.timestamp >= c.deadline) return Status.Failed;
         return Status.Active;
+    }
+
+    // True if `s` contains at least one visible (non-whitespace) character.
+    function _hasText(string calldata s) private pure returns (bool) {
+        bytes calldata b = bytes(s);
+        for (uint256 i = 0; i < b.length; i++) {
+            if (b[i] > 0x20) return true;
+        }
+        return false;
     }
 }
 

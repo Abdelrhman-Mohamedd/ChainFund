@@ -29,7 +29,10 @@
 
   <main class="container py-4">
     <!-- Transaction progress and errors -->
-    <div id="alert" class="alert d-none" role="alert"></div>
+    <div id="alert" class="alert alert-dismissible d-none" role="alert">
+      <span id="alert-text"></span>
+      <button id="alert-close" type="button" class="btn-close" aria-label="Close"></button>
+    </div>
 
     <!-- Page: Campaign list -->
     <section id="page-list" class="page">
