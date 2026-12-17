@@ -315,12 +315,17 @@ async function useAccount() {
 
 async function updateWallet() {
   if (!account || !token) return;
-  const balance = await token.balanceOf(account);
+  const [balance, owner] = await Promise.all([
+    token.balanceOf(account),
+    token.owner().catch(() => ""),
+  ]);
   $("connect-btn").classList.add("connected");
   $("connect-dot").className = "live-dot";
   $("connect-label").textContent = `${short(account)} · ${fmt(balance)}`;
   $("w-address").textContent = account;
   $("w-balance").textContent = fmt(balance);
+  const isOwner = walletReady && owner && account.toLowerCase() === owner.toLowerCase();
+  $("admin-mint-card").classList.toggle("d-none", !isOwner);
 }
 
 // ---------- Reading & Rendering Campaigns ----------
@@ -627,6 +632,21 @@ async function refund() {
   await sendTx("Refunding", () => fund.refund(id));
 }
 
+async function mintTokens(event) {
+  event.preventDefault();
+  if (busy || !requireAccount()) return;
+
+  const to = $("mint-to").value.trim();
+  if (!ethers.isAddress(to)) return showAlert("danger", "Enter a valid recipient address.");
+
+  let amount;
+  try { amount = ethers.parseUnits($("mint-amount").value, 18); } catch { return showAlert("danger", "Enter a valid amount in CFT."); }
+  if (amount <= 0n) return showAlert("danger", ERROR_TEXT.ZeroAmount);
+
+  const receipt = await sendTx(`Minting ${fmt(amount)} to ${short(to)}`, () => token.mint(to, amount));
+  if (receipt) $("mint-to").value = "";
+}
+
 // ---------- Start ----------
 async function init() {
   // Position sliding navbar indicator on initial load and resize
@@ -702,6 +722,7 @@ async function init() {
   $("donate-form").addEventListener("submit", donate);
   $("withdraw-btn").addEventListener("click", withdraw);
   $("refund-btn").addEventListener("click", refund);
+  $("mint-form").addEventListener("submit", mintTokens);
 
   try {
     deployment = await (await fetch("deployment.json", { cache: "no-store" })).json();

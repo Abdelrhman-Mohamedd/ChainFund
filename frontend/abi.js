@@ -1,10 +1,12 @@
 // Human-readable ABIs: functions, events and all custom errors of both contracts.
 
 export const TOKEN_ABI = [
+  "function owner() view returns (address)",
   "function symbol() view returns (string)",
   "function balanceOf(address account) view returns (uint256)",
   "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 amount) returns (bool)",
+  "function mint(address to, uint256 amount)",
 
   "error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)",
   "error ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)",
