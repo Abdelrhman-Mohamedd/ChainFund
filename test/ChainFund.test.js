@@ -21,7 +21,7 @@ async function deployFixture() {
   }
 
   const deadline = (await time.latest()) + WEEK;
-  await fund.connect(alice).createCampaign("Solar Panels", "Panels for the lab", GOAL, deadline);
+  await fund.connect(alice).createCampaign("Solar Panels", "Panels for the lab", "https://example.com/solar.jpg", GOAL, deadline);
 
   return { token, fund, admin, alice, bob, charlie, dave, deadline };
 }
@@ -68,7 +68,8 @@ describe("ChainFund", function () {
     it("creates a campaign with valid data", async function () {
       const { fund, alice, deadline } = await loadFixture(deployFixture);
       const nextDeadline = deadline + 1;
-      await expect(fund.connect(alice).createCampaign("Books", "Library books", GOAL, nextDeadline))
+      const img = "https://example.com/books.png";
+      await expect(fund.connect(alice).createCampaign("Books", "Library books", img, GOAL, nextDeadline))
         .to.emit(fund, "CampaignCreated")
         .withArgs(1, alice.address, "Books", GOAL, nextDeadline);
 
@@ -76,6 +77,7 @@ describe("ChainFund", function () {
       expect(c.creator).to.equal(alice.address);
       expect(c.title).to.equal("Books");
       expect(c.description).to.equal("Library books");
+      expect(c.imageUrl).to.equal(img);
       expect(c.goal).to.equal(GOAL);
       expect(c.deadline).to.equal(nextDeadline);
       expect(c.totalRaised).to.equal(0);
@@ -87,10 +89,10 @@ describe("ChainFund", function () {
     it("rejects an empty or whitespace-only title, a zero goal and a past deadline", async function () {
       const { fund, deadline } = await loadFixture(deployFixture);
       const now = await time.latest();
-      await expect(fund.createCampaign("", "d", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
-      await expect(fund.createCampaign("   \t\n ", "d", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
-      await expect(fund.createCampaign("t", "d", 0, deadline)).to.be.revertedWithCustomError(fund, "ZeroGoal");
-      await expect(fund.createCampaign("t", "d", GOAL, now)).to.be.revertedWithCustomError(fund, "DeadlineInPast");
+      await expect(fund.createCampaign("", "d", "", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
+      await expect(fund.createCampaign("   \t\n ", "d", "", GOAL, deadline)).to.be.revertedWithCustomError(fund, "EmptyTitle");
+      await expect(fund.createCampaign("t", "d", "", 0, deadline)).to.be.revertedWithCustomError(fund, "ZeroGoal");
+      await expect(fund.createCampaign("t", "d", "", GOAL, now)).to.be.revertedWithCustomError(fund, "DeadlineInPast");
     });
 
     it("rejects an unknown campaign id", async function () {

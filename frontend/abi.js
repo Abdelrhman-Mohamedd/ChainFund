@@ -21,8 +21,8 @@ export const TOKEN_ABI = [
 export const CHAINFUND_ABI = [
   "function campaignCount() view returns (uint256)",
   "function contributions(uint256 id, address contributor) view returns (uint256)",
-  "function getCampaign(uint256 id) view returns (address creator, string title, string description, uint256 goal, uint256 deadline, uint256 totalRaised, bool withdrawn, uint8 status)",
-  "function createCampaign(string title, string description, uint256 goal, uint256 deadline) returns (uint256)",
+  "function getCampaign(uint256 id) view returns (address creator, string title, string description, string imageUrl, uint256 goal, uint256 deadline, uint256 totalRaised, bool withdrawn, uint8 status)",
+  "function createCampaign(string title, string description, string imageUrl, uint256 goal, uint256 deadline) returns (uint256)",
   "function donate(uint256 id, uint256 amount) returns (uint256)",
   "function withdrawFunds(uint256 id)",
   "function refund(uint256 id)",

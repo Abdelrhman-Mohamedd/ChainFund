@@ -16,6 +16,7 @@ contract ChainFund is ReentrancyGuard {
         address creator;
         string title;
         string description;
+        string imageUrl; // optional image URL/URI (never store raw image bytes on-chain)
         uint256 goal;
         uint256 deadline;
         uint256 totalRaised;
@@ -57,16 +58,19 @@ contract ChainFund is ReentrancyGuard {
         _;
     }
 
-    function createCampaign(string calldata title, string calldata description, uint256 goal, uint256 deadline)
-        external
-        returns (uint256 id)
-    {
+    function createCampaign(
+        string calldata title,
+        string calldata description,
+        string calldata imageUrl,
+        uint256 goal,
+        uint256 deadline
+    ) external returns (uint256 id) {
         if (!_hasText(title)) revert EmptyTitle();
         if (goal == 0) revert ZeroGoal();
         if (deadline <= block.timestamp) revert DeadlineInPast();
 
         id = campaignCount++;
-        campaigns[id] = Campaign(msg.sender, title, description, goal, deadline, 0, false);
+        campaigns[id] = Campaign(msg.sender, title, description, imageUrl, goal, deadline, 0, false);
         emit CampaignCreated(id, msg.sender, title, goal, deadline);
     }
 
@@ -128,6 +132,7 @@ contract ChainFund is ReentrancyGuard {
             address creator,
             string memory title,
             string memory description,
+            string memory imageUrl,
             uint256 goal,
             uint256 deadline,
             uint256 totalRaised,
@@ -136,7 +141,17 @@ contract ChainFund is ReentrancyGuard {
         )
     {
         Campaign storage c = campaigns[id];
-        return (c.creator, c.title, c.description, c.goal, c.deadline, c.totalRaised, c.withdrawn, _status(c));
+        return (
+            c.creator,
+            c.title,
+            c.description,
+            c.imageUrl,
+            c.goal,
+            c.deadline,
+            c.totalRaised,
+            c.withdrawn,
+            _status(c)
+        );
     }
 
     // Successful as soon as the goal is reached; Failed once the deadline passes without it.
