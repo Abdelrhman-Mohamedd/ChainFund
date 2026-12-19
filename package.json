@@ -10,7 +10,7 @@
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
     "advance": "hardhat run scripts/advance-time.js --network localhost",
-    "frontend": "python -m http.server 8000 --directory frontend"
+    "frontend": "npm --prefix frontend run dev"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

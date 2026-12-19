@@ -1,4 +1,4 @@
-// Human-readable ABIs: functions, events and all custom errors of both contracts.
+// Human-readable ABIs covering all functions, events, and 25 custom errors of both contracts.
 
 export const TOKEN_ABI = [
   "function owner() view returns (address)",
@@ -50,3 +50,4 @@ export const CHAINFUND_ABI = [
   "error ReentrancyGuardReentrantCall()",
   "error SafeERC20FailedOperation(address token)",
 ];
+
