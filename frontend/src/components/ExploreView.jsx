@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, animate } from "framer-motion";
+import { motion, AnimatePresence, animate, useMotionValue, useSpring, useTransform } from "framer-motion";
 import {
   Activity,
   ChevronRight,
@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import CampaignCard from "./CampaignCard.jsx";
+import MagneticButton from "./MagneticButton.jsx";
 import { fmt } from "../lib/chain.js";
 
 function AnimatedInt({ value }) {
@@ -29,13 +30,214 @@ function AnimatedInt({ value }) {
     const from = prevRef.current;
     prevRef.current = value;
     const controls = animate(from, value, {
-      duration: 0.55,
+      duration: 0.65,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (v) => setDisplay(Math.round(v)),
     });
     return () => controls.stop();
   }, [value]);
   return <span className="tabular-nums">{display}</span>;
+}
+
+// Multi-Layer 3D Mouse-Parallax Spatial Telemetry Stage with flowing SVG energy beams & counter-rotating gyroscopes
+function HeroSpatialStage({ stats }) {
+  const stageRef = useRef(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+
+  // Smooth spring physics across 3 distinct depth planes
+  const cardRotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), { stiffness: 170, damping: 22 });
+  const cardRotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 170, damping: 22 });
+  const chip1X = useSpring(useTransform(mx, [-0.5, 0.5], [-22, 22]), { stiffness: 140, damping: 20 });
+  const chip1Y = useSpring(useTransform(my, [-0.5, 0.5], [-16, 16]), { stiffness: 140, damping: 20 });
+  const chip2X = useSpring(useTransform(mx, [-0.5, 0.5], [20, -20]), { stiffness: 130, damping: 20 });
+  const chip2Y = useSpring(useTransform(my, [-0.5, 0.5], [16, -16]), { stiffness: 130, damping: 20 });
+  const chip3X = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), { stiffness: 150, damping: 22 });
+  const chip3Y = useSpring(useTransform(my, [-0.5, 0.5], [18, -18]), { stiffness: 150, damping: 22 });
+
+  function handleMove(e) {
+    const r = stageRef.current?.getBoundingClientRect();
+    if (!r) return;
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  }
+
+  function handleLeave() {
+    mx.set(0);
+    my.set(0);
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className="relative py-8 lg:col-span-6 lg:py-6"
+    >
+      {/* Animated Energy Beams Connecting Floating Satellites to Central Vault */}
+      <svg
+        viewBox="0 0 520 380"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible opacity-80"
+        fill="none"
+      >
+        <path
+          d="M440 42 C 385 75, 355 110, 325 145"
+          stroke="url(#beam1)"
+          strokeWidth="2"
+          strokeDasharray="6 8"
+          className="animate-beam"
+        />
+        <path
+          d="M72 325 C 135 285, 165 255, 200 225"
+          stroke="url(#beam2)"
+          strokeWidth="2"
+          strokeDasharray="6 8"
+          className="animate-beam"
+        />
+        <path
+          d="M430 330 C 375 305, 345 275, 315 245"
+          stroke="url(#beam3)"
+          strokeWidth="1.8"
+          strokeDasharray="5 7"
+          className="animate-beam"
+        />
+        <defs>
+          <linearGradient id="beam1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#22C55E" />
+            <stop offset="100%" stopColor="#0071E3" />
+          </linearGradient>
+          <linearGradient id="beam2" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#6366F1" />
+            <stop offset="100%" stopColor="#38BDF8" />
+          </linearGradient>
+          <linearGradient id="beam3" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#0EA5E9" />
+            <stop offset="100%" stopColor="#0071E3" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Main 3D Tilting Floating Spatial Telemetry Deck */}
+      <motion.div
+        style={{ rotateX: cardRotateX, rotateY: cardRotateY, transformPerspective: 1000 }}
+        className="spatial-glass animate-float-med relative mx-auto max-w-md rounded-[32px] p-6 sm:p-7"
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#38BDF8] text-white shadow-[0_8px_20px_rgba(0,113,227,0.34)]">
+              <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-2xl border border-[#38BDF8]" />
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-[13px] font-semibold text-[#1D1D1F]">Live Escrow Vault</div>
+              <div className="text-[11px] font-medium text-[#86868B]">ChainFund Protocol · ERC-20</div>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34C759]/12 px-2.5 py-1 text-[11px] font-semibold text-[#168A39]">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34C759] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34C759]" />
+            </span>
+            Synced
+          </span>
+        </div>
+
+        {/* Centerpiece Readout + Dual Counter-Rotating Gyroscope */}
+        <div className="relative my-3 flex items-center justify-between rounded-[24px] bg-white/80 p-5 ring-1 ring-white">
+          <div>
+            <div className="text-[11px] font-semibold tracking-wider uppercase text-[#86868B]">Total Value Pledged</div>
+            <div className="mt-1 text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#1D1D1F]">
+              {fmt(stats.pledged)}
+            </div>
+            <div className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0071E3]">
+              <TrendingUp className="h-3.5 w-3.5" />
+              <span>{stats.rate}% campaign success rate</span>
+            </div>
+          </div>
+
+          {/* Dual Counter-Rotating Futuristic Gyroscopic Rings */}
+          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+            <svg viewBox="0 0 88 88" className="animate-orbit absolute inset-0 h-20 w-20">
+              <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(0,113,227,0.22)" strokeWidth="2" strokeDasharray="10 6" />
+              <circle cx="44" cy="5" r="4" fill="#0071E3" />
+              <circle cx="44" cy="83" r="3.2" fill="#34C759" />
+            </svg>
+            <svg viewBox="0 0 88 88" className="animate-orbit-reverse absolute inset-0 h-20 w-20">
+              <circle cx="44" cy="44" r="28" fill="none" stroke="rgba(99,102,241,0.26)" strokeWidth="1.8" strokeDasharray="5 5" />
+              <circle cx="72" cy="44" r="3.2" fill="#6366F1" />
+            </svg>
+            <motion.div
+              animate={{ scale: [1, 1.09, 1] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#0071E3]/15 to-[#38BDF8]/25 text-[#0071E3]"
+            >
+              <Coins className="h-5 w-5" />
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Live Animated Protocol Pulse Bars */}
+        <div className="mt-4 grid grid-cols-3 gap-2.5">
+          {[
+            { label: "Campaigns", val: stats.total, color: "text-[#1D1D1F]", bar: "bg-[#1D1D1F]/70" },
+            { label: "Active", val: stats.active, color: "text-[#0071E3]", bar: "bg-[#0071E3]" },
+            { label: "Funded", val: stats.succeeded, color: "text-[#168A39]", bar: "bg-[#34C759]" },
+          ].map((m, idx) => (
+            <div key={m.label} className="rounded-2xl bg-white/75 px-3 py-2.5 text-center ring-1 ring-white">
+              <div className={`text-[18px] font-semibold ${m.color}`}>
+                <AnimatedInt value={m.val} />
+              </div>
+              <div className="text-[11px] font-medium text-[#86868B]">{m.label}</div>
+              <div className="mx-auto mt-1.5 h-1 w-10 overflow-hidden rounded-full bg-black/[0.06]">
+                <motion.div
+                  animate={{ x: ["-100%", "100%"] }}
+                  transition={{ duration: 2.2 + idx * 0.4, repeat: Infinity, ease: "easeInOut" }}
+                  className={`h-full w-1/2 rounded-full ${m.bar}`}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Parallax Floating Satellite #1 (Top Right) */}
+      <motion.div
+        style={{ x: chip1X, y: chip1Y }}
+        className="spatial-chip animate-float-slow absolute -top-1 right-0 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 sm:flex"
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#22C55E] to-[#10B981] text-white shadow-sm">
+          <ShieldCheck className="h-4 w-4" />
+        </span>
+        <div>
+          <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">Overshoot Shield</div>
+          <div className="text-[10px] font-medium text-[#86868B]">100% Cap Enforced</div>
+        </div>
+      </motion.div>
+
+      {/* Parallax Floating Satellite #2 (Bottom Left) */}
+      <motion.div
+        style={{ x: chip2X, y: chip2Y }}
+        className="spatial-chip animate-float-alt absolute -bottom-1 left-0 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 sm:flex"
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#6366F1] to-[#0071E3] text-white shadow-sm">
+          <Zap className="h-4 w-4" />
+        </span>
+        <div>
+          <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">Zero Middlemen</div>
+          <div className="text-[10px] font-medium text-[#86868B]">ReentrancyGuard v5</div>
+        </div>
+      </motion.div>
+
+      {/* Parallax Floating Satellite #3 (Bottom Right) */}
+      <motion.div
+        style={{ x: chip3X, y: chip3Y }}
+        className="spatial-chip animate-float-slow absolute right-2 -bottom-3 hidden items-center gap-2 rounded-full px-3.5 py-2 md:flex"
+      >
+        <span className="h-2 w-2 rounded-full bg-[#0EA5E9] animate-ping" />
+        <span className="font-mono-code text-[11px] font-semibold text-[#1D1D1F]">ERC-20 · CFT</span>
+      </motion.div>
+    </div>
+  );
 }
 
 const FILTERS = [
@@ -90,17 +292,23 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
     <div className="space-y-12">
       {/* visionOS Futuristic Floating Spatial Hero */}
       <section className="relative grid items-center gap-10 pt-2 lg:grid-cols-12 lg:gap-8">
-        {/* Left: Keynote Typography, Feature Icon Pills & Glowing CTAs */}
+        {/* Left: Kinetic Keynote Headline, Interactive Badges & Magnetic CTAs */}
         <div className="lg:col-span-6">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] shadow-[0_4px_14px_rgba(15,23,42,0.06)] ring-1 ring-white backdrop-blur-xl">
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] shadow-[0_4px_14px_rgba(15,23,42,0.06)] ring-1 ring-white backdrop-blur-xl"
+          >
             <Cpu className="h-3.5 w-3.5 text-[#0071E3]" />
             <span>{netLabel}</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#34C759]" />
-          </div>
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34C759] opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34C759]" />
+            </span>
+          </motion.div>
 
           <h1 className="text-[42px] font-semibold leading-[1.05] tracking-[-0.045em] text-[#1D1D1F] sm:text-[56px]">
             The Future of
-            <span className="block bg-gradient-to-r from-[#0071E3] via-[#0EA5E9] to-[#6366F1] bg-clip-text text-transparent">
+            <span className="kinetic-gradient-text block bg-gradient-to-r from-[#0071E3] via-[#0EA5E9] via-[#6366F1] to-[#0071E3] bg-clip-text text-transparent">
               On-Chain Funding.
             </span>
           </h1>
@@ -110,147 +318,51 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
             Smart contracts enforce exact overshoot caps, instant creator payouts, and guaranteed refunds.
           </p>
 
-          {/* Compact Protocol Feature Pills with Icons */}
+          {/* Interactive Micro-Lift Feature Pills */}
           <div className="mt-6 flex flex-wrap gap-2">
             {[
               { icon: ShieldCheck, label: "Overshoot Capped", color: "text-[#168A39]" },
               { icon: Zap, label: "Instant Payouts", color: "text-[#0071E3]" },
               { icon: RotateCcw, label: "1-Click Refunds", color: "text-[#6366F1]" },
             ].map(({ icon: Icon, label, color }) => (
-              <span
+              <motion.span
                 key={label}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-[12px] font-medium text-[#1D1D1F] ring-1 ring-white backdrop-blur-md"
+                whileHover={{ y: -3, scale: 1.04 }}
+                transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                className="inline-flex cursor-default items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12px] font-medium text-[#1D1D1F] shadow-2xs ring-1 ring-white backdrop-blur-md"
               >
                 <Icon className={`h-3.5 w-3.5 ${color}`} />
                 {label}
-              </span>
+              </motion.span>
             ))}
           </div>
 
-          {/* Action Buttons */}
+          {/* Magnetic Spring Action Buttons */}
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <motion.button
-              type="button"
-              whileHover={{ y: -2, scale: 1.01 }}
-              whileTap={{ scale: 0.97 }}
+            <MagneticButton
               onClick={() => onNavigate("create")}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_10px_28px_rgba(0,113,227,0.34)] transition hover:brightness-105"
+              className="rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_12px_30px_rgba(0,113,227,0.36)] transition hover:brightness-105"
             >
               <Rocket className="h-4 w-4" />
-              Launch a Campaign
-            </motion.button>
-            <motion.button
-              type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              <span>Launch a Campaign</span>
+            </MagneticButton>
+            <MagneticButton
+              strength={0.18}
               onClick={() => onNavigate("wallet")}
-              className="spatial-chip inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-[14px] font-semibold text-[#1D1D1F] transition hover:text-[#0071E3]"
+              className="spatial-chip rounded-full px-5 py-3.5 text-[14px] font-semibold text-[#1D1D1F] transition hover:text-[#0071E3]"
             >
               <Wallet className="h-4 w-4 text-[#0071E3]" />
-              Open Vault
+              <span>Open Vault</span>
               <ChevronRight className="h-4 w-4 text-[#86868B]" />
-            </motion.button>
+            </MagneticButton>
           </div>
         </div>
 
-        {/* Right: FLOATING 3D SPATIAL TELEMETRY STAGE */}
-        <div className="relative py-6 lg:col-span-6 lg:py-4">
-          {/* Ambient Luminous Glow Orbs Behind Floating Glass */}
-          <div className="pointer-events-none absolute -top-6 right-8 h-52 w-52 rounded-full bg-[#38BDF8]/25 blur-3xl animate-float-slow" />
-          <div className="pointer-events-none absolute -bottom-6 left-10 h-48 w-48 rounded-full bg-[#6366F1]/20 blur-3xl animate-float-alt" />
-
-          {/* Main Floating Spatial Glass Telemetry Deck */}
-          <div className="spatial-glass animate-float-med relative mx-auto max-w-md rounded-[32px] p-6 sm:p-7">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#38BDF8] text-white shadow-[0_8px_20px_rgba(0,113,227,0.3)]">
-                  <Sparkles className="h-5 w-5" />
-                </span>
-                <div>
-                  <div className="text-[13px] font-semibold text-[#1D1D1F]">Live Escrow Vault</div>
-                  <div className="text-[11px] font-medium text-[#86868B]">ChainFund Protocol · ERC-20</div>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34C759]/12 px-2.5 py-1 text-[11px] font-semibold text-[#168A39]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34C759] animate-pulse" />
-                Synced
-              </span>
-            </div>
-
-            {/* Orbital Futuristic Center Readout */}
-            <div className="relative my-3 flex items-center justify-between rounded-[24px] bg-white/75 p-5 ring-1 ring-white">
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider uppercase text-[#86868B]">Total Value Pledged</div>
-                <div className="mt-1 text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#1D1D1F]">
-                  {fmt(stats.pledged)}
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#0071E3]">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  <span>{stats.rate}% campaign success rate</span>
-                </div>
-              </div>
-
-              {/* Spinning Spatial Orbital Graphic */}
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-                <svg viewBox="0 0 80 80" className="animate-orbit h-16 w-16">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(0,113,227,0.18)" strokeWidth="2" strokeDasharray="8 6" />
-                  <circle cx="40" cy="6" r="4" fill="#0071E3" />
-                  <circle cx="40" cy="74" r="3" fill="#34C759" />
-                </svg>
-                <div className="absolute flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0071E3]/15 to-[#38BDF8]/20 text-[#0071E3]">
-                  <Coins className="h-4.5 w-4.5" />
-                </div>
-              </div>
-            </div>
-
-            {/* Mini Telemetry Trio */}
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl bg-white/70 px-3 py-2.5 text-center ring-1 ring-white">
-                <div className="text-[18px] font-semibold text-[#1D1D1F]">
-                  <AnimatedInt value={stats.total} />
-                </div>
-                <div className="text-[11px] font-medium text-[#86868B]">Campaigns</div>
-              </div>
-              <div className="rounded-2xl bg-white/70 px-3 py-2.5 text-center ring-1 ring-white">
-                <div className="text-[18px] font-semibold text-[#0071E3]">
-                  <AnimatedInt value={stats.active} />
-                </div>
-                <div className="text-[11px] font-medium text-[#86868B]">Active</div>
-              </div>
-              <div className="rounded-2xl bg-white/70 px-3 py-2.5 text-center ring-1 ring-white">
-                <div className="text-[18px] font-semibold text-[#168A39]">
-                  <AnimatedInt value={stats.succeeded} />
-                </div>
-                <div className="text-[11px] font-medium text-[#86868B]">Funded</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Satellite Chip #1 (Top Right) */}
-          <div className="spatial-chip animate-float-slow absolute -top-2 right-0 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 sm:flex">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#22C55E] to-[#10B981] text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">Overshoot Shield</div>
-              <div className="text-[10px] font-medium text-[#86868B]">100% Cap Enforced</div>
-            </div>
-          </div>
-
-          {/* Floating Satellite Chip #2 (Bottom Left) */}
-          <div className="spatial-chip animate-float-alt absolute -bottom-2 left-0 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 sm:flex">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#6366F1] to-[#0071E3] text-white shadow-sm">
-              <Zap className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">Zero Middlemen</div>
-              <div className="text-[10px] font-medium text-[#86868B]">ReentrancyGuard v5</div>
-            </div>
-          </div>
-        </div>
+        {/* Right: Interactive 3D Mouse-Parallax Spatial Telemetry Stage */}
+        <HeroSpatialStage stats={stats} />
       </section>
 
-      {/* 4-Tile Floating Bento Metric Dock with Backlit Apple Squircle Icons */}
+      {/* 4-Tile Floating Bento Metric Dock with Animated Backlit Squircle Icons */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           {
@@ -290,13 +402,17 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
         ].map(({ label, value, icon: Icon, grad, shadow, title }) => (
           <motion.div
             key={label}
-            whileHover={{ y: -4 }}
-            transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="spatial-card flex items-center gap-4 rounded-[24px] p-5"
+            whileHover={{ y: -6, scale: 1.02 }}
+            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+            className="spatial-card group flex items-center gap-4 rounded-[24px] p-5"
           >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${grad} text-white shadow-lg ${shadow}`}>
+            <motion.span
+              whileHover={{ rotate: [0, -10, 10, 0], scale: 1.12 }}
+              transition={{ duration: 0.45 }}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${grad} text-white shadow-lg ${shadow} transition-transform duration-300 group-hover:scale-110`}
+            >
               <Icon className="h-5 w-5" />
-            </span>
+            </motion.span>
             <div className="min-w-0">
               <div className="text-[12px] font-medium text-[#86868B]">{label}</div>
               <div
@@ -365,7 +481,7 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
                     {active && (
                       <motion.span
                         layoutId="activeFilterPill"
-                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        transition={{ type: "spring", stiffness: 460, damping: 32 }}
                         className="absolute inset-0 rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.08)]"
                       />
                     )}
@@ -381,7 +497,8 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
         {/* Floating Spatial Cards Grid or Empty State */}
         {visible.length === 0 ? (
           <div className="spatial-glass flex flex-col items-center justify-center rounded-[32px] px-6 py-20 text-center">
-            <div className="animate-float-med mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#6366F1] text-white shadow-[0_14px_30px_rgba(0,113,227,0.3)]">
+            <div className="animate-float-med relative mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#6366F1] text-white shadow-[0_14px_30px_rgba(0,113,227,0.34)]">
+              <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-3xl border border-[#38BDF8]" />
               <Rocket className="h-7 w-7" />
             </div>
             <h3 className="text-[24px] font-semibold tracking-tight text-[#1D1D1F]">
@@ -389,20 +506,17 @@ export default function ExploreView({ campaigns, deployment, chainTime, onOpenDe
             </h3>
             <p className="mt-2 mb-6 max-w-md text-[15px] text-[#5C5E66]">
               {campaigns.length === 0
-                ? "Deploy an ERC-20 campaign with a spatial cover preset, funding goal, and blockchain-verified deadline."
+                ? "Deploy an ERC-20 campaign with a live spatial cover, funding goal, and blockchain-verified deadline."
                 : "Try clearing your search input or selecting a different status filter."}
             </p>
             {campaigns.length === 0 ? (
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
+              <MagneticButton
                 onClick={() => onNavigate("create")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(0,113,227,0.3)] transition hover:brightness-105"
+                className="rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(0,113,227,0.32)] transition hover:brightness-105"
               >
                 <Plus className="h-4 w-4" />
-                Create First Campaign
-              </motion.button>
+                <span>Create First Campaign</span>
+              </MagneticButton>
             ) : (
               <button
                 type="button"

@@ -10,16 +10,19 @@ import {
   Cpu,
   Globe,
   Hexagon,
+  Repeat,
   Rocket,
   ShieldCheck,
   Sparkles,
   Wallet,
 } from "lucide-react";
-import { STATUS_META, fmt, toDate, ERROR_TEXT } from "../lib/chain.js";
+import MagneticButton from "./MagneticButton.jsx";
+import { STATUS_META, fmt, shortAddr, toDate, ERROR_TEXT } from "../lib/chain.js";
 
-function CopyButton({ value }) {
+function CopyButton({ value, dark = false }) {
   const [copied, setCopied] = useState(false);
-  async function handleCopy() {
+  async function handleCopy(e) {
+    e.stopPropagation();
     if (!value || value === "-" || value === "Not connected") return;
     await navigator.clipboard.writeText(value);
     setCopied(true);
@@ -29,20 +32,25 @@ function CopyButton({ value }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] shadow-2xs ring-1 ring-black/[0.06] transition hover:text-[#0071E3]"
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+        dark
+          ? "bg-white/15 text-white ring-1 ring-white/20 hover:bg-white/25"
+          : "bg-white/90 text-[#1D1D1F] shadow-2xs ring-1 ring-black/[0.06] hover:text-[#0071E3]"
+      }`}
     >
-      {copied ? <Check className="h-3 w-3 text-[#34C759]" /> : <Copy className="h-3 w-3 text-[#86868B]" />}
+      {copied ? <Check className="h-3 w-3 text-[#34C759]" /> : <Copy className="h-3 w-3 opacity-70" />}
       {copied ? "Copied" : "Copy"}
     </button>
   );
 }
 
-// Interactive 3D-tilting Holographic Spatial Apple Titanium Card
-function HolographicVaultCard({ account, balance, isOwner }) {
+// TRUE 180-Degree 3D Flippable Holographic Spatial Apple Titanium Card
+function HolographicVaultCard({ account, balance, isOwner, deployment, chainId }) {
+  const [flipped, setFlipped] = useState(false);
   const mx = useMotionValue(0.5);
   const my = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(my, [0, 1], [7, -7]), { stiffness: 220, damping: 22 });
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-7, 7]), { stiffness: 220, damping: 22 });
+  const tiltX = useSpring(useTransform(my, [0, 1], [8, -8]), { stiffness: 220, damping: 22 });
+  const tiltY = useSpring(useTransform(mx, [0, 1], [-8, 8]), { stiffness: 220, damping: 22 });
   const [spot, setSpot] = useState({ x: 30, y: 20, active: false });
 
   function onMove(e) {
@@ -61,60 +69,126 @@ function HolographicVaultCard({ account, balance, isOwner }) {
   }
 
   return (
-    <motion.div
-      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+    <div
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="titanium-holo relative flex flex-col justify-between overflow-hidden rounded-[30px] p-7 lg:col-span-5"
+      style={{ perspective: 1200 }}
+      className="relative min-h-[290px] cursor-pointer lg:col-span-5"
+      onClick={() => setFlipped((f) => !f)}
     >
-      {/* Dynamic Iridescent Holographic Sheen */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: spot.active ? 1 : 0.45,
-          background: `radial-gradient(circle 280px at ${spot.x}% ${spot.y}%, rgba(56,189,248,0.22), rgba(99,102,241,0.12) 40%, transparent 72%)`,
-        }}
-      />
+      <motion.div
+        style={{ rotateX: tiltX, rotateY: flipped ? 180 : tiltY }}
+        animate={{ rotateY: flipped ? 180 : 0 }}
+        transition={{ type: "spring", stiffness: 180, damping: 22 }}
+        className="preserve-3d relative h-full min-h-[290px] w-full"
+      >
+        {/* FRONT FACE: Silver Holographic Titanium */}
+        <div className="titanium-holo backface-hidden absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] p-7">
+          {/* Dynamic Iridescent Holographic Sheen */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            style={{
+              opacity: spot.active ? 1 : 0.45,
+              background: `radial-gradient(circle 280px at ${spot.x}% ${spot.y}%, rgba(56,189,248,0.28), rgba(99,102,241,0.14) 38%, transparent 72%)`,
+            }}
+          />
 
-      <div className="relative z-10 mb-9 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#6366F1] text-white shadow-md">
-            <Hexagon className="h-4.5 w-4.5 stroke-[2.2]" />
-          </span>
-          <div>
-            <div className="text-[14px] font-semibold leading-tight text-[#1D1D1F]">ChainFund Vault</div>
-            <div className="text-[10px] font-semibold tracking-wider uppercase text-[#86868B]">Titanium ERC-20</div>
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#6366F1] text-white shadow-md">
+                <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-2xl border border-[#38BDF8]" />
+                <Hexagon className="h-4.5 w-4.5 stroke-[2.2]" />
+              </span>
+              <div>
+                <div className="text-[14px] font-semibold leading-tight text-[#1D1D1F]">ChainFund Vault</div>
+                <div className="text-[10px] font-semibold tracking-wider uppercase text-[#86868B]">Titanium ERC-20</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {isOwner && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#34C759]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#168A39]">
+                  <ShieldCheck className="h-3 w-3" />
+                  Admin
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-[#0071E3] ring-1 ring-black/[0.06]">
+                <Repeat className="h-3 w-3" />
+                Flip 3D
+              </span>
+            </div>
+          </div>
+
+          <div className="relative z-10 my-4">
+            <div className="text-[12px] font-medium text-[#5C5E66]">Available Token Balance</div>
+            <div className="mt-1 text-[38px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-[#1D1D1F]">
+              {account ? fmt(balance) : "—"}
+            </div>
+          </div>
+
+          <div className="relative z-10">
+            <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">Connected Wallet</div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono-code truncate text-[12px] font-medium text-[#1D1D1F]">{account || "Not connected"}</span>
+              <CopyButton value={account || ""} />
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          {isOwner && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#34C759]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#168A39]">
-              <ShieldCheck className="h-3 w-3" />
-              Admin
+
+        {/* BACK FACE: Obsidian Space-Black Titanium Telemetry Backplate */}
+        <div
+          style={{ transform: "rotateY(180deg)" }}
+          className="titanium-holo-back backface-hidden absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] p-7 text-white"
+        >
+          <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#0071E3]/25 blur-2xl" />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[12px] font-semibold text-white/85">
+              <Cpu className="h-4 w-4 text-[#38BDF8]" />
+              <span>Laser-Etched Specs</span>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white ring-1 ring-white/20">
+              <Repeat className="h-3 w-3" />
+              Flip Front
             </span>
-          )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06]">
-            <Cpu className="h-3 w-3 text-[#0071E3]" />
-            CFT
-          </span>
-        </div>
-      </div>
+          </div>
 
-      <div className="relative z-10 mb-9">
-        <div className="text-[12px] font-medium text-[#5C5E66]">Available Token Balance</div>
-        <div className="mt-1 text-[38px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-[#1D1D1F]">
-          {account ? fmt(balance) : "—"}
-        </div>
-      </div>
+          <div className="relative z-10 space-y-2.5 text-[12px]">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="text-white/60">Token Standard</span>
+              <span className="font-mono-code font-semibold text-[#38BDF8]">ERC-20 · 18 Decimals</span>
+            </div>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="text-white/60">Security Modules</span>
+              <span className="font-semibold text-[#34C759]">SafeERC20 · ReentrancyGuard</span>
+            </div>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="text-white/60">Chain ID</span>
+              <span className="font-mono-code font-semibold text-white">{chainId ?? "31337"}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-white/60">Escrow Contract</span>
+              <span className="font-mono-code text-white/90">{shortAddr(deployment?.chainFund)}</span>
+            </div>
+          </div>
 
-      <div className="relative z-10">
-        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">Connected Wallet</div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono-code truncate text-[12px] font-medium text-[#1D1D1F]">{account || "Not connected"}</span>
-          <CopyButton value={account || ""} />
+          {/* Animated Live Equalizer Signal Bar */}
+          <div className="relative z-10 flex items-center justify-between pt-2">
+            <span className="text-[11px] font-medium text-white/60">On-Chain Telemetry Active</span>
+            <div className="flex h-4 items-end gap-1">
+              {[0.5, 0.9, 0.65, 1, 0.75].map((h, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ scaleY: [0.35, h, 0.35] }}
+                  transition={{ duration: 1.1 + i * 0.15, repeat: Infinity, ease: "easeInOut" }}
+                  style={{ transformOrigin: "bottom" }}
+                  className="h-4 w-1 rounded-full bg-gradient-to-t from-[#0071E3] to-[#38BDF8]"
+                />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -160,7 +234,8 @@ export default function WalletView({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6366F1] via-[#0071E3] to-[#0EA5E9] text-white shadow-[0_10px_24px_rgba(99,102,241,0.3)]">
+        <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6366F1] via-[#0071E3] to-[#0EA5E9] text-white shadow-[0_10px_24px_rgba(99,102,241,0.34)]">
+          <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-2xl border border-[#38BDF8]" />
           <Wallet className="h-6 w-6" />
         </span>
         <div>
@@ -168,13 +243,19 @@ export default function WalletView({
             Spatial Vault.
           </h1>
           <p className="text-[15px] text-[#5C5E66]">
-            Inspect your CFT balance, smart contract telemetry, and personal campaign portfolio.
+            Click your Titanium Card to flip it in 3D, inspect contract telemetry, or manage your portfolio.
           </p>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <HolographicVaultCard account={account} balance={balance} isOwner={isOwner} />
+        <HolographicVaultCard
+          account={account}
+          balance={balance}
+          isOwner={isOwner}
+          deployment={deployment}
+          chainId={chainId}
+        />
 
         {/* Spatial Network & Smart Contracts Sheet */}
         <div className="spatial-glass rounded-[30px] p-6 sm:p-7 lg:col-span-7">
@@ -302,16 +383,14 @@ export default function WalletView({
               />
             </div>
             <div className="sm:col-span-3">
-              <motion.button
+              <MagneticButton
                 type="submit"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
                 disabled={busy}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#22C55E] to-[#10B981] px-5 py-3 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(34,197,94,0.28)] transition hover:brightness-105 disabled:opacity-50"
+                className="w-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#10B981] px-5 py-3 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(34,197,94,0.28)] transition hover:brightness-105 disabled:opacity-50"
               >
                 <Coins className="h-4 w-4" />
-                Mint CFT
-              </motion.button>
+                <span>Mint CFT</span>
+              </MagneticButton>
             </div>
           </form>
         </div>
@@ -336,9 +415,10 @@ export default function WalletView({
                 {createdByMe.map((x) => {
                   const m = STATUS_META[x.status];
                   return (
-                    <button
+                    <motion.button
                       key={x.id}
                       type="button"
+                      whileHover={{ x: 4 }}
                       onClick={() => onOpenDetails(x.id)}
                       className="flex w-full items-center justify-between rounded-2xl bg-white/75 px-4 py-3 text-left ring-1 ring-white transition hover:bg-white"
                     >
@@ -352,7 +432,7 @@ export default function WalletView({
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${m.pill}`}>{m.label}</span>
                         <ChevronRight className="h-4 w-4 text-[#86868B]" />
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -375,9 +455,10 @@ export default function WalletView({
                 {backedByMe.map((x) => {
                   const m = STATUS_META[x.status];
                   return (
-                    <button
+                    <motion.button
                       key={x.id}
                       type="button"
+                      whileHover={{ x: 4 }}
                       onClick={() => onOpenDetails(x.id)}
                       className="flex w-full items-center justify-between rounded-2xl bg-white/75 px-4 py-3 text-left ring-1 ring-white transition hover:bg-white"
                     >
@@ -391,7 +472,7 @@ export default function WalletView({
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${m.pill}`}>{m.label}</span>
                         <ChevronRight className="h-4 w-4 text-[#86868B]" />
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>

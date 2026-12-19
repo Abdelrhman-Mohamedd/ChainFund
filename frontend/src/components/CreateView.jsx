@@ -11,6 +11,7 @@ import {
   Type,
 } from "lucide-react";
 import CampaignCard from "./CampaignCard.jsx";
+import MagneticButton from "./MagneticButton.jsx";
 import { COVER_PRESETS, toDate, toInputValue, toSeconds, isValidImageInput, ERROR_TEXT } from "../lib/chain.js";
 
 const DEADLINE_PRESETS = [
@@ -262,16 +263,14 @@ export default function CreateView({ provider, account, busy, onCreate, onNotify
             </div>
           </div>
 
-          <motion.button
+          <MagneticButton
             type="submit"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_26px_rgba(0,113,227,0.3)] transition hover:brightness-105 disabled:opacity-50"
+            className="w-full rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_26px_rgba(0,113,227,0.32)] transition hover:brightness-105 disabled:opacity-50"
           >
             <Rocket className="h-4 w-4" />
-            Deploy Campaign On-Chain
-          </motion.button>
+            <span>Deploy Campaign On-Chain</span>
+          </MagneticButton>
         </form>
 
         {/* Live Floating Spatial Card Preview */}

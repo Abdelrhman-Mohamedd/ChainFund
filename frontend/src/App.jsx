@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
+  Film,
   Loader2,
   RefreshCw,
   X,
@@ -18,15 +19,28 @@ import {
   fireCelebration,
 } from "./lib/chain.js";
 import Navbar from "./components/Navbar.jsx";
+import SpatialBackdrop from "./components/SpatialBackdrop.jsx";
 import ExploreView from "./components/ExploreView.jsx";
 import CreateView from "./components/CreateView.jsx";
 import DetailsView from "./components/DetailsView.jsx";
 import WalletView from "./components/WalletView.jsx";
 
 const PAGE_VARIANTS = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.18 } },
+  initial: { opacity: 0, y: 18, scale: 0.975, filter: "blur(6px)" },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    scale: 0.985,
+    filter: "blur(4px)",
+    transition: { duration: 0.2 },
+  },
 };
 
 function normalizeCampaign(id, raw) {
@@ -70,6 +84,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [videoEnabled, setVideoEnabled] = useState(true);
   const [startupIssue, setStartupIssue] = useState("");
   const [toast, setToast] = useState(null); // { type: "info"|"success"|"danger", text: string }
   const [txStep, setTxStep] = useState({ approve: "", donate: "" });
@@ -523,7 +538,8 @@ export default function App() {
   const selectedItem = campaigns.find((x) => x.id === selectedId) || null;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <SpatialBackdrop videoEnabled={videoEnabled} />
       <Navbar
         page={page}
         onNavigate={handleNavigate}
@@ -661,6 +677,15 @@ export default function App() {
             )}
             <button
               type="button"
+              onClick={() => setVideoEnabled((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#1D1D1F] shadow-2xs ring-1 ring-black/[0.06] transition hover:text-[#0071E3]"
+              title="Toggle live video background"
+            >
+              <Film className={`h-3 w-3 ${videoEnabled ? "text-[#0071E3]" : "text-[#86868B]"}`} />
+              Video {videoEnabled ? "On" : "Off"}
+            </button>
+            <button
+              type="button"
               disabled={refreshing || busy}
               onClick={() => refreshAll()}
               className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#1D1D1F] shadow-2xs ring-1 ring-black/[0.06] transition hover:text-[#0071E3] disabled:opacity-50"
@@ -672,21 +697,31 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Apple Dynamic Island Floating Notification Pill */}
+      {/* Apple Dynamic Island Morphing Notification Pill */}
       <AnimatePresence>
         {toast && (
           <motion.div
             key="floating-toast"
-            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            initial={{ opacity: 0, y: 36, scale: 0.72 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            exit={{ opacity: 0, y: 24, scale: 0.78 }}
+            transition={{ type: "spring", stiffness: 440, damping: 28 }}
             className="fixed bottom-6 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2"
           >
-            <div className="flex items-center gap-3 rounded-full bg-[#1D1D1F]/92 px-5 py-3.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
-              <div className="shrink-0">
-                {toast.type === "info" && <Loader2 className="h-4 w-4 animate-spin text-[#5AC8FA]" />}
-                {toast.type === "success" && <CheckCircle2 className="h-4 w-4 text-[#34C759]" />}
+            <div className="flex items-center gap-3 rounded-full border border-white/15 bg-[#1D1D1F]/92 px-5 py-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.34)] backdrop-blur-2xl">
+              <div className="relative flex h-6 w-6 shrink-0 items-center justify-center">
+                {toast.type === "info" && (
+                  <>
+                    <span className="animate-pulse-ring absolute inset-0 rounded-full border border-[#38BDF8]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#5AC8FA]" />
+                  </>
+                )}
+                {toast.type === "success" && (
+                  <>
+                    <span className="animate-pulse-ring absolute inset-0 rounded-full border border-[#34C759]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#34C759]" />
+                  </>
+                )}
                 {toast.type === "danger" && <AlertTriangle className="h-4 w-4 text-[#FF453A]" />}
               </div>
               <div className="flex-1 text-[13px] font-medium leading-snug text-white/95">{toast.text}</div>

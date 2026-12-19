@@ -22,6 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import ProgressRing from "./ProgressRing.jsx";
+import MagneticButton from "./MagneticButton.jsx";
 import {
   STATUS_META,
   fmt,
@@ -503,57 +504,73 @@ export default function DetailsView({
                   )}
                 </AnimatePresence>
 
-                {/* 2-Step Spatial Stepper */}
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { key: "approve", num: "1", label: "Approve CFT" },
-                    { key: "donate", num: "2", label: "Contribute" },
-                  ].map((s) => {
-                    const state = txStep[s.key];
-                    return (
-                      <div
-                        key={s.key}
-                        className={`flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[12px] font-semibold transition-all ${
-                          state === "active"
-                            ? "bg-[#0071E3]/12 text-[#0071E3] ring-1 ring-[#0071E3]/25"
-                            : state === "done"
-                              ? "bg-[#34C759]/14 text-[#168A39] ring-1 ring-[#34C759]/25"
-                              : "bg-white/75 text-[#5C5E66] ring-1 ring-white"
-                        }`}
-                      >
-                        <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                            state === "active"
-                              ? "bg-[#0071E3] text-white"
-                              : state === "done"
-                                ? "bg-[#34C759] text-white"
-                                : "bg-black/[0.08] text-[#5C5E66]"
-                          }`}
-                        >
-                          {state === "active" ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : state === "done" ? (
-                            <Check className="h-3 w-3" />
-                          ) : (
-                            s.num
+                {/* Live Animated ERC-20 Energy Flow Pipeline (Wallet -> Approve -> Escrow) */}
+                <div className="rounded-2xl bg-white/80 p-3.5 ring-1 ring-white">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    {[
+                      { key: "wallet", label: "Wallet", icon: Wallet, active: Boolean(projection), done: txStep.approve === "done" || txStep.donate === "done" },
+                      { key: "approve", label: "Approve", icon: ShieldCheck, active: txStep.approve === "active", done: txStep.approve === "done" },
+                      { key: "donate", label: "Escrow", icon: Coins, active: txStep.donate === "active", done: txStep.donate === "done" },
+                    ].map((node, i) => {
+                      const NodeIcon = node.icon;
+                      return (
+                        <React.Fragment key={node.key}>
+                          <div className="flex flex-col items-center gap-1">
+                            <div
+                              className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition-all ${
+                                node.done
+                                  ? "bg-[#34C759] text-white shadow-sm shadow-[#34C759]/30"
+                                  : node.active
+                                    ? "bg-[#0071E3] text-white shadow-sm shadow-[#0071E3]/35"
+                                    : "bg-[#F1F4F9] text-[#5C5E66]"
+                              }`}
+                            >
+                              {node.active && (
+                                <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-xl border border-[#38BDF8]" />
+                              )}
+                              {node.active && node.key !== "wallet" ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : node.done ? (
+                                <Check className="h-3.5 w-3.5" />
+                              ) : (
+                                <NodeIcon className="h-3.5 w-3.5" />
+                              )}
+                            </div>
+                            <span className={node.done ? "text-[#168A39]" : node.active ? "text-[#0071E3]" : "text-[#86868B]"}>
+                              {node.label}
+                            </span>
+                          </div>
+                          {i < 2 && (
+                            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
+                              <motion.div
+                                animate={{ x: ["-100%", "200%"] }}
+                                transition={{
+                                  duration: txStep.approve === "active" || txStep.donate === "active" ? 0.75 : projection ? 1.3 : 2.6,
+                                  repeat: Infinity,
+                                  ease: "linear",
+                                }}
+                                className={`h-full w-1/2 rounded-full ${
+                                  node.done
+                                    ? "bg-[#34C759]"
+                                    : "bg-gradient-to-r from-transparent via-[#0071E3] to-[#38BDF8]"
+                                }`}
+                              />
+                            </div>
                           )}
-                        </span>
-                        <span>{s.label}</span>
-                      </div>
-                    );
-                  })}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <motion.button
+                <MagneticButton
                   type="submit"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
                   disabled={busy}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(0,113,227,0.3)] transition hover:brightness-105 disabled:opacity-50"
+                  className="w-full rounded-full bg-gradient-to-r from-[#0071E3] to-[#0EA5E9] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(0,113,227,0.3)] transition hover:brightness-105 disabled:opacity-50"
                 >
                   <Coins className="h-4 w-4" />
-                  Contribute CFT
-                </motion.button>
+                  <span>Contribute CFT</span>
+                </MagneticButton>
               </form>
             )}
 
@@ -569,17 +586,14 @@ export default function DetailsView({
                     Withdraw the full <strong className="text-[#1D1D1F]">{fmt(c.totalRaised)}</strong> directly to your creator wallet.
                   </p>
                 </div>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
+                <MagneticButton
                   disabled={busy}
                   onClick={() => onWithdraw(id)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#22C55E] to-[#10B981] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(34,197,94,0.3)] transition hover:brightness-105 disabled:opacity-50"
+                  className="w-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#10B981] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(34,197,94,0.3)] transition hover:brightness-105 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  Withdraw {fmt(c.totalRaised)}
-                </motion.button>
+                  <span>Withdraw {fmt(c.totalRaised)}</span>
+                </MagneticButton>
               </div>
             )}
 
@@ -595,17 +609,14 @@ export default function DetailsView({
                     Reclaim 100% of your <strong className="text-[#1D1D1F]">{fmt(myContribution)}</strong> contribution.
                   </p>
                 </div>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
+                <MagneticButton
                   disabled={busy}
                   onClick={() => onRefund(id)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF3B30] to-[#F43F5E] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(255,59,48,0.28)] transition hover:brightness-105 disabled:opacity-50"
+                  className="w-full rounded-full bg-gradient-to-r from-[#FF3B30] to-[#F43F5E] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(255,59,48,0.28)] transition hover:brightness-105 disabled:opacity-50"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  Refund {fmt(myContribution)}
-                </motion.button>
+                  <span>Refund {fmt(myContribution)}</span>
+                </MagneticButton>
               </div>
             )}
 
